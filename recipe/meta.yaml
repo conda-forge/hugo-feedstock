@@ -1,5 +1,5 @@
 {% set name = "hugo" %}
-{% set version = "0.171.1" %}
+{% set version = "0.171.2" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/gohugoio/{{ name }}/archive/v{{ version }}.tar.gz
-  sha256: f0afe6cd0b2e094c43a2e37f93bfaef0fd6d3d2214d55b2bd1361378d48d4a25
+  sha256: 9f7e77721a6457239d3b4a6196d28fe31a4c027291f7f0c9b843939a48a99603
 
 build:
   number: 0
