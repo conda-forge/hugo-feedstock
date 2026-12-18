@@ -1,0 +1,73 @@
+schema_version: 1
+
+context:
+  version: "0.172.2"
+  ldflags: -s -w -X main.revision=conda-forge -X github.com/gohugoio/hugo/common/hugo.vendorInfo=conda-forge
+
+package:
+  name: hugo
+  version: ${{ version }}
+
+source:
+  url: https://github.com/gohugoio/hugo/archive/v${{ version }}.tar.gz
+  sha256: e71394949de4599b0fe50cc5bf143e8fca0d0bd4c791bfb96906cb7b36a01bd0
+
+build:
+  number: 1
+  dynamic_linking:
+    binary_relocation: false
+    overlinking_behavior: error
+  script:
+    - if: win
+      then: |
+        go build -buildmode=exe -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "%LIBRARY_BIN%\hugo.exe" || exit /b 1
+        rem Chroma's combined MIT and OFL notice is not recognized by go-licenses.
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2 || exit /b 1
+        mkdir library_licenses\github.com\alecthomas\chroma\v2 || exit /b 1
+        set "CHROMA_DIR="
+        rem Assemble the Go template at runtime so recipe rendering leaves it alone.
+        set "OPEN_BRACE={"
+        for /f "usebackq delims=" %%i in (`go list -m -f "%OPEN_BRACE%{ .Dir }}" github.com/alecthomas/chroma/v2`) do set "CHROMA_DIR=%%i"
+        if not defined CHROMA_DIR exit /b 1
+        copy "%CHROMA_DIR%\COPYING" "library_licenses\github.com\alecthomas\chroma\v2\COPYING" || exit /b 1
+      else: |
+        set -e
+        export GOMODCACHE="$SRC_DIR/gopath/pkg/mod"
+        mkdir -p "$PREFIX/bin"
+        go build -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "$PREFIX/bin/hugo"
+        # Chroma's combined MIT and OFL notice is not recognized by go-licenses.
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2
+        # Assemble the Go template at runtime so recipe rendering leaves it alone.
+        open_brace='{'
+        chroma_dir=$(go list -m -f "${open_brace}{ .Dir }}" github.com/alecthomas/chroma/v2)
+        mkdir -p library_licenses/github.com/alecthomas/chroma/v2
+        cp "$chroma_dir/COPYING" library_licenses/github.com/alecthomas/chroma/v2/COPYING
+        go clean -modcache
+
+requirements:
+  build:
+    - ${{ compiler('go-nocgo') }} >=1.27.4
+    - if: osx
+      then: ${{ stdlib('c') }}
+    - go-licenses
+
+tests:
+  - script:
+      - hugo help
+      - hugo version
+      - hugo deploy --help
+
+about:
+  homepage: https://gohugo.io/
+  repository: https://github.com/gohugoio/hugo
+  summary: Deploy edition of the Hugo static site generator
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - library_licenses/
+
+extra:
+  recipe-maintainers:
+    - moritzwilksch
+    - dbast
+    - agriyakhetarpal
