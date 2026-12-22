@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.172.4"
+  version: "0.173.0"
   ldflags: -s -w -X main.revision=conda-forge -X github.com/gohugoio/hugo/common/hugo.vendorInfo=conda-forge
 
 package:
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/gohugoio/hugo/archive/v${{ version }}.tar.gz
-  sha256: c7ac8bb4cf818852e5fa9080c9d2d0baa64b58fa4dd8b1728094c1a83d6a79c8
+  sha256: 96d0f4033d872e4deda03d7a1dca73b130332f65a74e38cbb1ef327be5dd1f2d
 
 build:
   number: 0
