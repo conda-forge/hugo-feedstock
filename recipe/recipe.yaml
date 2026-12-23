@@ -22,26 +22,26 @@ build:
       then: |
         go build -buildmode=exe -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "%LIBRARY_BIN%\hugo.exe" || exit /b 1
         rem Chroma's combined MIT and OFL notice is not recognized by go-licenses.
-        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2 || exit /b 1
-        mkdir library_licenses\github.com\alecthomas\chroma\v2 || exit /b 1
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v3 || exit /b 1
+        mkdir library_licenses\github.com\alecthomas\chroma\v3 || exit /b 1
         set "CHROMA_DIR="
         rem Assemble the Go template at runtime so recipe rendering leaves it alone.
         set "OPEN_BRACE={"
-        for /f "usebackq delims=" %%i in (`go list -m -f "%OPEN_BRACE%{ .Dir }}" github.com/alecthomas/chroma/v2`) do set "CHROMA_DIR=%%i"
+        for /f "usebackq delims=" %%i in (`go list -m -f "%OPEN_BRACE%{ .Dir }}" github.com/alecthomas/chroma/v3`) do set "CHROMA_DIR=%%i"
         if not defined CHROMA_DIR exit /b 1
-        copy "%CHROMA_DIR%\COPYING" "library_licenses\github.com\alecthomas\chroma\v2\COPYING" || exit /b 1
+        copy "%CHROMA_DIR%\COPYING" "library_licenses\github.com\alecthomas\chroma\v3\COPYING" || exit /b 1
       else: |
         set -e
         export GOMODCACHE="$SRC_DIR/gopath/pkg/mod"
         mkdir -p "$PREFIX/bin"
         go build -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "$PREFIX/bin/hugo"
         # Chroma's combined MIT and OFL notice is not recognized by go-licenses.
-        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v3
         # Assemble the Go template at runtime so recipe rendering leaves it alone.
         open_brace='{'
-        chroma_dir=$(go list -m -f "${open_brace}{ .Dir }}" github.com/alecthomas/chroma/v2)
-        mkdir -p library_licenses/github.com/alecthomas/chroma/v2
-        cp "$chroma_dir/COPYING" library_licenses/github.com/alecthomas/chroma/v2/COPYING
+        chroma_dir=$(go list -m -f "${open_brace}{ .Dir }}" github.com/alecthomas/chroma/v3)
+        mkdir -p library_licenses/github.com/alecthomas/chroma/v3
+        cp "$chroma_dir/COPYING" library_licenses/github.com/alecthomas/chroma/v3/COPYING
         go clean -modcache
 
 requirements:
