@@ -13,7 +13,7 @@ source:
   sha256: 96d0f4033d872e4deda03d7a1dca73b130332f65a74e38cbb1ef327be5dd1f2d
 
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     overlinking_behavior: error
