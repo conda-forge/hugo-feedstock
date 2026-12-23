@@ -47,8 +47,6 @@ build:
 requirements:
   build:
     - ${{ compiler('go-nocgo') }} >=1.27.4
-    - if: osx
-      then: ${{ stdlib('c') }}
     - go-licenses
 
 tests:
