@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.172.4"
+  version: "0.173.0"
   ldflags: -s -w -X main.revision=conda-forge -X github.com/gohugoio/hugo/common/hugo.vendorInfo=conda-forge
 
 package:
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/gohugoio/hugo/archive/v${{ version }}.tar.gz
-  sha256: c7ac8bb4cf818852e5fa9080c9d2d0baa64b58fa4dd8b1728094c1a83d6a79c8
+  sha256: 96d0f4033d872e4deda03d7a1dca73b130332f65a74e38cbb1ef327be5dd1f2d
 
 build:
   number: 0
@@ -22,33 +22,31 @@ build:
       then: |
         go build -buildmode=exe -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "%LIBRARY_BIN%\hugo.exe" || exit /b 1
         rem Chroma's combined MIT and OFL notice is not recognized by go-licenses.
-        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2 || exit /b 1
-        mkdir library_licenses\github.com\alecthomas\chroma\v2 || exit /b 1
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v3 || exit /b 1
+        mkdir library_licenses\github.com\alecthomas\chroma\v3 || exit /b 1
         set "CHROMA_DIR="
         rem Assemble the Go template at runtime so recipe rendering leaves it alone.
         set "OPEN_BRACE={"
-        for /f "usebackq delims=" %%i in (`go list -m -f "%OPEN_BRACE%{ .Dir }}" github.com/alecthomas/chroma/v2`) do set "CHROMA_DIR=%%i"
+        for /f "usebackq delims=" %%i in (`go list -m -f "%OPEN_BRACE%{ .Dir }}" github.com/alecthomas/chroma/v3`) do set "CHROMA_DIR=%%i"
         if not defined CHROMA_DIR exit /b 1
-        copy "%CHROMA_DIR%\COPYING" "library_licenses\github.com\alecthomas\chroma\v2\COPYING" || exit /b 1
+        copy "%CHROMA_DIR%\COPYING" "library_licenses\github.com\alecthomas\chroma\v3\COPYING" || exit /b 1
       else: |
         set -e
         export GOMODCACHE="$SRC_DIR/gopath/pkg/mod"
         mkdir -p "$PREFIX/bin"
         go build -ldflags "${{ ldflags }}" -tags withdeploy -trimpath -v -o "$PREFIX/bin/hugo"
         # Chroma's combined MIT and OFL notice is not recognized by go-licenses.
-        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v2
+        go-licenses save . --save_path library_licenses --ignore github.com/alecthomas/chroma/v3
         # Assemble the Go template at runtime so recipe rendering leaves it alone.
         open_brace='{'
-        chroma_dir=$(go list -m -f "${open_brace}{ .Dir }}" github.com/alecthomas/chroma/v2)
-        mkdir -p library_licenses/github.com/alecthomas/chroma/v2
-        cp "$chroma_dir/COPYING" library_licenses/github.com/alecthomas/chroma/v2/COPYING
+        chroma_dir=$(go list -m -f "${open_brace}{ .Dir }}" github.com/alecthomas/chroma/v3)
+        mkdir -p library_licenses/github.com/alecthomas/chroma/v3
+        cp "$chroma_dir/COPYING" library_licenses/github.com/alecthomas/chroma/v3/COPYING
         go clean -modcache
 
 requirements:
   build:
     - ${{ compiler('go-nocgo') }} >=1.27.4
-    - if: osx
-      then: ${{ stdlib('c') }}
     - go-licenses
 
 tests:
