@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.173.0"
+  version: "0.173.1"
   ldflags: -s -w -X main.revision=conda-forge -X github.com/gohugoio/hugo/common/hugo.vendorInfo=conda-forge
 
 package:
@@ -10,10 +10,10 @@ package:
 
 source:
   url: https://github.com/gohugoio/hugo/archive/v${{ version }}.tar.gz
-  sha256: 96d0f4033d872e4deda03d7a1dca73b130332f65a74e38cbb1ef327be5dd1f2d
+  sha256: 24622a8315d0d328ce27656cfa542e7afadb33e9d268230e111d3a1cbf1fae59
 
 build:
-  number: 1
+  number: 0
   dynamic_linking:
     binary_relocation: false
     overlinking_behavior: error
